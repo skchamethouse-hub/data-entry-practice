@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ডেটা এন্ট্রি প্র্যাকটিস অ্যাপ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F3; --surface:#FFFFFF; --surface2:#EEF2EE; --ink:#16211E; --muted:#5C6B66;
+  --line:#DDE5DE; --teal:#0F766E; --teal-dark:#0B5E57; --teal-soft:#E0F2F0;
+  --amber:#B45309; --amber-soft:#FEF3C7; --red:#B91C1C; --red-soft:#FEE2E2;
+  --green:#15803D; --green-soft:#DCFCE7; --radius:14px;
+  --shadow:0 6px 24px rgba(15,50,44,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0E1714; --surface:#17231F; --surface2:#1E2E28; --ink:#E8F0EC; --muted:#9AB0A7;
+  --line:#2A3D36; --teal:#2DD4BF; --teal-dark:#5EEAD4; --teal-soft:#123B35;
+  --amber:#FBBF24; --amber-soft:#3A2E0E; --red:#FCA5A5; --red-soft:#3B1414;
+  --green:#86EFAC; --green-soft:#14301D; --shadow:0 6px 24px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.6}
+.mono{font-family:"JetBrains Mono",monospace}
+button,input,select,textarea{font:inherit}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+
+/* Header */
+.hero{padding:28px 0 8px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+.hero h1 span{color:var(--teal)}
+.hero p{color:var(--muted);max-width:640px;margin:0;font-size:17px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:28px;line-height:1;font-family:"JetBrains Mono",monospace}
+.stat span{font-size:13px;color:var(--muted);font-weight:600}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.tab{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:700;cursor:pointer;font-size:15px}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+@media(prefers-color-scheme:dark){.tab.active{color:#06231F}}
+
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel.active{animation:none}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:22px}
+.card .sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--teal);color:#fff;border:none;padding:11px 20px;border-radius:10px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--teal-dark)}
+.btn.secondary{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn.amber{background:var(--amber);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+select,input[type="text"],input[type="email"],input[type="tel"],input[type="number"],textarea{
+  background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+select{width:auto}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+
+/* Typing */
+.passage{font-size:20px;line-height:1.9;background:var(--surface2);border-radius:12px;padding:18px;letter-spacing:.01em;word-break:break-word}
+.passage .ok{color:var(--green)}
+.passage .bad{color:var(--red);background:var(--red-soft);border-radius:3px}
+.passage .cur{background:var(--amber-soft);border-radius:3px}
+.livebar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.live{background:var(--teal-soft);border-radius:12px;padding:12px;text-align:center}
+.live b{display:block;font-size:24px;font-family:"JetBrains Mono",monospace;line-height:1.1}
+.live span{font-size:12.5px;font-weight:700;color:var(--muted)}
+@media(max-width:560px){.livebar{grid-template-columns:1fr 1fr}}
+.progress{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:14px 0}
+.progress i{display:block;height:100%;background:var(--teal);width:0%;transition:width .2s}
+
+/* Form */
+.split{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.source{background:#FFFBEB;border:1.5px dashed #D97706;border-radius:14px;padding:18px;color:#451A03}
+@media(prefers-color-scheme:dark){.source{background:#2A2110;color:#FDE68A;border-color:#92400E}}
+.source h3{margin:0 0 12px;font-size:16px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.08);font-size:15px}
+.kv:last-child{border:none}
+.kv b{text-align:right;font-family:"JetBrains Mono",monospace;font-size:14px;word-break:break-all}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.formgrid .full{grid-column:1/-1}
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}}
+.field-ok input{border-color:var(--green)!important;background:var(--green-soft)}
+.field-bad input{border-color:var(--red)!important;background:var(--red-soft)}
+.hint{font-size:13px;margin-top:4px;display:none}
+.field-bad .hint{display:block;color:var(--red)}
+.field-ok .hint{display:block;color:var(--green)}
+
+/* Number */
+.bignum{font-family:"JetBrains Mono",monospace;font-size:clamp(30px,7vw,52px);font-weight:700;text-align:center;letter-spacing:.08em;padding:28px 10px;background:var(--surface2);border-radius:14px}
+.dots{display:flex;gap:6px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--green)} .dot.bad{background:var(--red)} .dot.now{background:var(--amber);transform:scale(1.25)}
+.biginput{font-size:24px!important;text-align:center;font-family:"JetBrains Mono",monospace;letter-spacing:.06em;padding:14px!important}
+
+/* Table */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:560px;font-size:14.5px}
+th{background:var(--surface2);text-align:left;padding:10px;border-bottom:1.5px solid var(--line);font-size:13px}
+td{padding:8px 10px;border-bottom:1px solid var(--line)}
+td input{padding:8px!important;min-height:40px;font-size:14px}
+.cell-ok input{border-color:var(--green)!important;background:var(--green-soft)}
+.cell-bad input{border-color:var(--red)!important;background:var(--red-soft)}
+.src-table td{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+
+/* Result */
+.result{display:none;margin-top:18px;border-radius:14px;padding:18px;background:var(--teal-soft);border:1.5px solid var(--teal)}
+.result.show{display:block}
+.result h3{margin:0 0 8px}
+.scoregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.scoregrid div{background:var(--surface);border-radius:10px;padding:12px;text-align:center}
+.scoregrid b{display:block;font-size:22px;font-family:"JetBrains Mono",monospace}
+.scoregrid span{font-size:12.5px;color:var(--muted);font-weight:700}
+@media(max-width:520px){.scoregrid{grid-template-columns:1fr 1fr 1fr}.scoregrid b{font-size:18px}}
+
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tip h4{margin:0 0 6px;font-size:16px}
+.tip p{margin:0;color:var(--muted);font-size:14.5px}
+kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+footer{margin-top:36px;color:var(--muted);font-size:14px;text-align:center}
+.history{margin-top:18px}
+.history table{min-width:0}
+.history td,.history th{white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:18px;border:1.5px dashed var(--line);border-radius:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>ডেটা এন্ট্রি <span>প্র্যাকটিস অ্যাপ</span></h1>
+    <p>আসল কাজের মতো করে অনুশীলন করো — টাইপিং স্পিড, ফর্ম ফিলিং, নম্বর এন্ট্রি আর এক্সেল-স্টাইল টেবিল এন্ট্রি। প্রতিটা রাউন্ডে লাইভ স্পিড আর নির্ভুলতার স্কোর পাবে, যাতে ফ্রিল্যান্সিং বা অফিসের ডেটা এন্ট্রি কাজে আত্মবিশ্বাস বাড়ে।</p>
+    <div class="hero-tags">
+      <span class="tag">⌨️ বাংলা + ইংরেজি টাইপিং</span>
+      <span class="tag">📋 কাস্টমার ফর্ম এন্ট্রি</span>
+      <span class="tag">🔢 ১০-কি নম্বর ড্রিল</span>
+      <span class="tag">📊 টেবিল / স্প্রেডশিট এন্ট্রি</span>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="সার্বিক অগ্রগতি">
+    <div class="stat"><b id="stRounds">০</b><span>মোট রাউন্ড শেষ</span></div>
+    <div class="stat"><b id="stBestWpm">০</b><span>সেরা স্পিড (WPM)</span></div>
+    <div class="stat"><b id="stAvgAcc">—</b><span>গড় নির্ভুলতা</span></div>
+    <div class="stat"><b id="stEntries">০</b><span>মোট এন্ট্রি করা আইটেম</span></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="typing">⌨️ টাইপিং</button>
+    <button class="tab" data-tab="form">📋 ফর্ম এন্ট্রি</button>
+    <button class="tab" data-tab="number">🔢 নম্বর এন্ট্রি</button>
+    <button class="tab" data-tab="table">📊 টেবিল এন্ট্রি</button>
+    <button class="tab" data-tab="history">🏆 আমার রেজাল্ট</button>
+  </nav>
+
+  <!-- TYPING -->
+  <section class="panel active" id="panel-typing">
+    <div class="card">
+      <h2>টাইপিং স্পিড টেস্ট</h2>
+      <p class="sub">নিচের লেখাটা হুবহু টাইপ করো। প্রথম অক্ষর টাইপ করলেই টাইমার শুরু হবে। ভুল অক্ষর লাল হয়ে যাবে।</p>
+      <div class="row" style="margin-bottom:14px">
+        <label style="margin:0">ভাষা
+          <select id="tpLang">
+            <option value="en">English</option>
+            <option value="bn">বাংলা</option>
+            <option value="mix">বাংলা + English (কাজের মতো)</option>
+          </select>
+        </label>
+        <label style="margin:0">লেভেল
+          <select id="tpLevel">
+            <option value="0">সহজ</option>
+            <option value="1" selected>মাঝারি</option>
+            <option value="2">কঠিন (সংখ্যা + চিহ্নসহ)</option>
+          </select>
+        </label>
+        <button class="btn secondary" id="tpNew">🔄 নতুন লেখা</button>
+      </div>
+      <div class="passage" id="tpPassage"></div>
+      <div class="progress"><i id="tpProg"></i></div>
+      <textarea id="tpInput" rows="3" placeholder="এখানে টাইপ করা শুরু করো…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="livebar">
+        <div class="live"><b id="tpTime">০:০০</b><span>সময়</span></div>
+        <div class="live"><b id="tpWpm">০</b><span>স্পিড (WPM)</span></div>
+        <div class="live"><b id="tpAcc">১০০%</b><span>নির্ভুলতা</span></div>
+        <div class="live"><b id="tpChars">০</b><span>অক্ষর টাইপ হয়েছে</span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="tpFinish">✅ শেষ করে রেজাল্ট দেখো</button>
+        <button class="btn secondary" id="tpReset">↺ আবার শুরু</button>
+      </div>
+      <div class="result" id="tpResult"></div>
+    </div>
+  </section>
+
+  <!-- FORM -->
+  <section class="panel" id="panel-form">
+    <div class="card">
+      <h2>কাস্টমার ফর্ম এন্ট্রি</h2>
+      <p class="sub">বামে কাস্টমারের অর্ডার কার্ড দেওয়া আছে। দেখে দেখে ডানের ফর্মটা হুবহু পূরণ করো — বানান, ফোন নম্বর আর টাকার অঙ্কে ভুল হলেই ধরা পড়বে। ফিল্ড থেকে ফিল্ডে যেতে <kbd>Tab</kbd> চাপো।</p>
+      <div class="row" style="margin-bottom:14px">
+        <span class="tag">⏱️ সময়: <b class="mono" id="fmTime">০:০০</b></span>
+        <span class="tag">🎯 রাউন্ড: <b class="mono" id="fmRound">১</b></span>
+        <button class="btn secondary" id="fmNew">🔄 নতুন কাস্টমার</button>
+      </div>
+      <div class="split">
+        <div class="source">
+          <h3>📇 অর্ডার কার্ড (এখান থেকে দেখে লেখো)</h3>
+          <div id="fmSource"></div>
+        </div>
+        <form id="fmForm" autocomplete="off">
+          <div class="formgrid">
+            <div data-f="name"><label>কাস্টমারের নাম</label><input type="text" id="f-name" placeholder="যেমন: মোঃ রফিকুল ইসলাম"><div class="hint"></div></div>
+            <div data-f="phone"><label>মোবাইল নম্বর</label><input type="tel" id="f-phone" placeholder="01XXXXXXXXX"><div class="hint"></div></div>
+            <div class="full" data-f="email"><label>ইমেইল</label><input type="email" id="f-email" placeholder="name@example.com"><div class="hint"></div></div>
+            <div data-f="city"><label>জেলা / শহর</label><input type="text" id="f-city"><div class="hint"></div></div>
+            <div data-f="postcode"><label>পোস্ট কোড</label><input type="text" id="f-postcode" inputmode="numeric"><div class="hint"></div></div>
+            <div class="full" data-f="address"><label>ঠিকানা</label><input type="text" id="f-address"><div class="hint"></div></div>
+            <div data-f="product"><label>পণ্যের নাম</label><input type="text" id="f-product"><div class="hint"></div></div>
+            <div data-f="qty"><label>পরিমাণ (টি)</label><input type="text" id="f-qty" inputmode="numeric"><div class="hint"></div></div>
+            <div data-f="price"><label>মোট দাম (৳)</label><input type="text" id="f-price" inputmode="numeric"><div class="hint"></div></div>
+            <div data-f="date"><label>অর্ডারের তারিখ</label><input type="text" id="f-date" placeholder="DD/MM/YYYY"><div class="hint"></div></div>
+          </div>
+          <div class="row" style="margin-top:16px">
+            <button type="submit" class="btn">✅ জমা দিয়ে যাচাই করো</button>
+            <button type="button" class="btn secondary" id="fmClear">মুছে ফেলো</button>
+          </div>
+        </form>
+      </div>
+      <div class="result" id="fmResult"></div>
+    </div>
+  </section>
+
+  <!-- NUMBER -->
+  <section class="panel" id="panel-number">
+    <div class="card">
+      <h2>নম্বর এন্ট্রি ড্রিল (১০-কি প্র্যাকটিস)</h2>
+      <p class="sub">ইনভয়েস নম্বর, ফোন নম্বর আর টাকার অঙ্ক — একটা করে দেখানো হবে। হুবহু টাইপ করে <kbd>Enter</kbd> চাপো। মোট ২০টা নম্বর, যত দ্রুত আর নির্ভুল পারো।</p>
+      <div class="row" style="margin-bottom:14px">
+        <label style="margin:0">ধরন
+          <select id="nmType">
+            <option value="mix">মিশ্র (সব ধরন)</option>
+            <option value="phone">শুধু মোবাইল নম্বর</option>
+            <option value="money">শুধু টাকার অঙ্ক</option>
+            <option value="invoice">শুধু ইনভয়েস / আইডি</option>
+          </select>
+        </label>
+        <button class="btn" id="nmStart">▶️ ড্রিল শুরু করো</button>
+        <span class="tag">⏱️ <b class="mono" id="nmTime">০:০০</b></span>
+        <span class="tag">✅ সঠিক: <b class="mono" id="nmOk">০</b> / ২০</span>
+      </div>
+      <div class="bignum" id="nmShow">শুরু করতে বাটনে চাপ দাও</div>
+      <div class="dots" id="nmDots"></div>
+      <input class="biginput" type="text" id="nmInput" inputmode="numeric" placeholder="নম্বরটা টাইপ করে Enter চাপো" disabled autocomplete="off">
+      <p style="text-align:center;color:var(--muted);font-size:14px;margin:10px 0 0" id="nmFeedback">কীবোর্ডের ডানদিকের নাম্বার প্যাড ব্যবহার করলে স্পিড বাড়বে।</p>
+      <div class="result" id="nmResult"></div>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section class="panel" id="panel-table">
+    <div class="card">
+      <h2>টেবিল এন্ট্রি (স্প্রেডশিট স্টাইল)</h2>
+      <p class="sub">উপরের সোর্স টেবিল দেখে নিচের খালি টেবিলটা পূরণ করো। এটাই এক্সেল / গুগল শিটে কাজ করার আসল অনুশীলন। সেল থেকে সেলে যেতে <kbd>Tab</kbd> ব্যবহার করো।</p>
+      <h3 style="margin:0 0 8px;font-size:16px">📄 সোর্স ডেটা</h3>
+      <div class="tblwrap" style="margin-bottom:18px">
+        <table class="src-table"><thead><tr><th>পণ্য</th><th>SKU কোড</th><th>দাম (৳)</th><th>স্টক</th><th>ক্যাটাগরি</th></tr></thead><tbody id="tbSource"></tbody></table>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <span class="tag">⏱️ সময়: <b class="mono" id="tbTime">০:০০</b></span>
+        <button class="btn secondary" id="tbNew">🔄 নতুন ডেটা সেট</button>
+      </div>
+      <div class="tblwrap">
+        <table><thead><tr><th>পণ্য</th><th>SKU কোড</th><th>দাম (৳)</th><th>স্টক</th><th>ক্যাটাগরি</th></tr></thead><tbody id="tbBody"></tbody></table>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="tbCheck">✅ যাচাই করো</button>
+        <button class="btn secondary" id="tbClear">টেবিল মুছো</button>
+      </div>
+      <div class="result" id="tbResult"></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="panel-history">
+    <div class="card">
+      <h2>আমার রেজাল্ট</h2>
+      <p class="sub">এই সেশনে শেষ করা প্রতিটা রাউন্ডের স্কোর এখানে জমা হচ্ছে। রিপোর্ট ডাউনলোড করে নিজের কাছে রাখতে বা কাউকে দেখাতে পারো।</p>
+      <div id="histWrap"><div class="empty">এখনো কোনো রাউন্ড শেষ হয়নি। যেকোনো একটা প্র্যাকটিস শেষ করলেই এখানে স্কোর দেখা যাবে।</div></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn amber" id="dlReport">⬇️ প্র্যাকটিস রিপোর্ট ডাউনলোড</button>
+      </div>
+    </div>
+    <div class="tips">
+      <div class="tip"><h4>🎯 কাজ পাওয়ার টিপস</h4><p>ক্লায়েন্টরা সাধারণত ৩০+ WPM স্পিড আর ৯৮%+ নির্ভুলতা চায়। প্রতিদিন ১৫ মিনিট করে এই চারটা ড্রিল ঘুরিয়ে করলে দুই সপ্তাহে চোখে পড়ার মতো উন্নতি হবে।</p></div>
+      <div class="tip"><h4>⌨️ শর্টকাট শেখো</h4><p><kbd>Tab</kbd> দিয়ে পরের ফিল্ডে যাওয়া, <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> কপি-পেস্ট, আর নাম্বার প্যাডের ব্যবহার — এই তিনটাই ডেটা এন্ট্রির স্পিডের আসল রহস্য।</p></div>
+      <div class="tip"><h4>📈 স্কোর দেখাও</h4><p>রিপোর্ট ডাউনলোড করে প্রোফাইলে বা প্রপোজালে নিজের টাইপিং স্পিড আর নির্ভুলতার প্রমাণ হিসেবে ব্যবহার করতে পারো।</p></div>
+    </div>
+  </section>
+
+  <footer>প্রতিদিন অল্প অল্প অনুশীলনই স্পিড বাড়ার আসল উপায় — আজকের স্কোর গতকালের চেয়ে ভালো হলেই সফল। 💪</footer>
+</div>
+
+<script>
+"use strict";
+var BN="০১২৩৪৫৬৭৮৯";
+function bn(n){return String(n).replace(/[0-9]/g,function(d){return BN[+d]})}
+function fmtTime(s){var m=Math.floor(s/60),ss=Math.floor(s%60);return bn(m)+":"+bn(String(ss).padStart(2,"0"))}
+function $(id){return document.getElementById(id)}
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function ri(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---------- Global session stats ---------- */
+var session={rounds:0,bestWpm:0,accSum:0,accCount:0,entries:0,history:[]};
+function record(modeLabel,wpm,acc,items,detail){
+  session.rounds++; session.entries+=items;
+  if(wpm>session.bestWpm)session.bestWpm=wpm;
+  session.accSum+=acc; session.accCount++;
+  session.history.unshift({time:new Date(),mode:modeLabel,wpm:wpm,acc:acc,items:items,detail:detail});
+  renderStats(); renderHistory();
+}
+function renderStats(){
+  $("stRounds").textContent=bn(session.rounds);
+  $("stBestWpm").textContent=bn(session.bestWpm);
+  $("stAvgAcc").textContent=session.accCount?bn(Math.round(session.accSum/session.accCount))+"%":"—";
+  $("stEntries").textContent=bn(session.entries);
+}
+function renderHistory(){
+  var w=$("histWrap");
+  if(!session.history.length)return;
+  var rows=session.history.map(function(h){
+    var t=h.time; var hh=String(t.getHours()).padStart(2,"0"),mm=String(t.getMinutes()).padStart(2,"0");
+    return "<tr><td>"+bn(hh)+":"+bn(mm)+"</td><td>"+h.mode+"</td><td class='mono'>"+(h.wpm?bn(h.wpm):"—")+"</td><td class='mono'>"+bn(h.acc)+"%</td><td>"+bn(h.items)+"</td><td>"+h.detail+"</td></tr>";
+  }).join("");
+  w.innerHTML="<div class='tblwrap'><table><thead><tr><th>সময়</th><th>প্র্যাকটিস</th><th>WPM</th><th>নির্ভুলতা</th><th>আইটেম</th><th>মন্তব্য</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+}
+$("dlReport").addEventListener("click",function(){
+  if(!session.history.length){ $("histWrap").innerHTML="<div class='empty'>আগে অন্তত একটা রাউন্ড শেষ করো — তারপর এখান থেকে রিপোর্ট ডাউনলোড করতে পারবে।</div>"; return; }
+  var lines=["ডেটা এন্ট্রি প্র্যাকটিস রিপোর্ট","তারিখ: "+new Date().toLocaleString("bn-BD"),"----------------------------------------"];
+  session.history.slice().reverse().forEach(function(h){
+    lines.push(h.mode+" | নির্ভুলতা: "+h.acc+"%"+(h.wpm?" | স্পিড: "+h.wpm+" WPM":"")+" | আইটেম: "+h.items+" | "+h.detail);
+  });
+  lines.push("----------------------------------------");
+  lines.push("মোট রাউন্ড: "+session.rounds+" | সেরা WPM: "+session.bestWpm+" | গড় নির্ভুলতা: "+(session.accCount?Math.round(session.accSum/session.accCount):0)+"%");
+  var blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="data-entry-practice-report.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active")});
+    document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("active")});
+    t.classList.add("active"); $("panel-"+t.dataset.tab).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* ================= TYPING ================= */
+var PASSAGES={
+  en:[
+    "The quick brown fox jumps over the lazy dog near the river bank every morning.",
+    "Accurate data entry requires focus, patience, and a steady rhythm on the keyboard at all times.",
+    "Please update the customer records in the spreadsheet and verify each phone number before saving the file.",
+    "Our office received two hundred fifty new orders this week and every invoice must be checked carefully twice.",
+    "Good communication, honest work, and meeting deadlines on time will help you build a strong reputation online."
+  ],
+  bn:[
+    "আমি প্রতিদিন সকালে উঠে কিছুক্ষণ টাইপিং অনুশীলন করি যাতে আমার কাজের গতি বাড়ে।",
+    "ডেটা এন্ট্রির কাজে সবচেয়ে গুরুত্বপূর্ণ হলো নির্ভুলতা, কারণ একটা ছোট ভুল অনেক বড় সমস্যা তৈরি করতে পারে।",
+    "বাংলাদেশের অনেক তরুণ এখন ঘরে বসে অনলাইনে কাজ করে নিজের ও পরিবারের জন্য আয় করছে।",
+    "প্রতিটি অর্ডারের তথ্য ভালো করে যাচাই করে তারপর টেবিলে তুলতে হবে, তাড়াহুড়ো করা যাবে না।"
+  ],
+  mix:[
+    "Customer Rahim Uddin ordered 5 pieces of Wireless Mouse, total price 4250 taka, order ID BD-2026-1842.",
+    "নতুন প্রোডাক্ট Laptop Stand এর দাম 1850 টাকা, স্টকে আছে 42 টি, SKU কোড LS-1007, ক্যাটাগরি Accessories.",
+    "Payment received from Fatema Khatun via bKash, amount 12,500 taka, transaction ID 9HX82KLM41, date 04/12/2026.",
+    "ঢাকা থেকে চট্টগ্রামে ডেলিভারি পাঠানো হয়েছে, Tracking Number TRK-884120, delivery charge 120 taka only."
+  ],
+  hard:[
+    "Invoice #INV-2026-0931: 17 items @ $24.50 = $416.50; discount 12.5%, tax 5%, grand total $413.94 (paid).",
+    "Email: arpan.saha2026@gmail.com | Phone: +880 1712-345678 | Ref: ORD/2026/DEC/0042 | Amount: 98,750.00 BDT",
+    "Meeting at 10:30 AM on 15/01/2027; budget increased by 18.75% — final figure: 1,250,000.75 (approx.) #Q1-Report"
+  ]
+};
+var tp={text:"",start:null,timer:null,finished:false};
+function tpPick(){
+  var lang=$("tpLang").value, lvl=+$("tpLevel").value;
+  if(lvl===2) tp.text=rand(PASSAGES.hard);
+  else if(lang==="mix") tp.text=rand(PASSAGES.mix);
+  else tp.text=rand(PASSAGES[lvl===0?"en":lang]||PASSAGES.en);
+  if(lvl===0 && lang==="en") tp.text=rand(PASSAGES.en).split(".")[0]+".";
+  tp.start=null; tp.finished=false;
+  clearInterval(tp.timer);
+  $("tpInput").value=""; $("tpResult").className="result"; $("tpResult").innerHTML="";
+  $("tpTime").textContent="০:০০"; $("tpWpm").textContent="০"; $("tpAcc").textContent="১০০%"; $("tpChars").textContent="০"; $("tpProg").style.width="0%";
+  tpRender("");
+}
+function tpRender(typed){
+  var html="";
+  for(var i=0;i<tp.text.length;i++){
+    var ch=tp.text[i]===" "?"&nbsp;":tp.text[i].replace(/</g,"&lt;");
+    if(i<typed.length) html+="<span class='"+(typed[i]===tp.text[i]?"ok":"bad")+"'>"+ch+"</span>";
+    else if(i===typed.length) html+="<span class='cur'>"+ch+"</span>";
+    else html+="<span>"+ch+"</span>";
+  }
+  $("tpPassage").innerHTML=html;
+}
+function tpStats(){
+  var typed=$("tpInput").value;
+  tpRender(typed);
+  var correct=0;
+  for(var i=0;i<typed.length&&i<tp.text.length;i++) if(typed[i]===tp.text[i]) correct++;
+  var acc=typed.length?Math.round(correct/typed.length*100):100;
+  var mins=tp.start?(Date.now()-tp.start)/60000:0;
+  var wpm=mins>0?Math.round((correct/5)/mins):0;
+  $("tpAcc").textContent=bn(acc)+"%";
+  $("tpWpm").textContent=bn(wpm);
+  $("tpChars").textContent=bn(typed.length);
+  $("tpProg").style.width=Math.min(100,Math.round(typed.length/tp.text.length*100))+"%";
+  return {typed:typed,correct:correct,acc:acc,wpm:wpm};
+}
+$("tpInput").addEventListener("input",function(){
+  if(tp.finished)return;
+  if(!tp.start && $("tpInput").value.length){
+    tp.start=Date.now();
+    tp.timer=setInterval(function(){ $("tpTime").textContent=fmtTime((Date.now()-tp.start)/1000); },250);
+  }
+  var s=tpStats();
+  if(s.typed.length>=tp.text.length) tpFinish();
+});
+function tpFinish(){
+  if(tp.finished||!tp.start)return;
+  tp.finished=true; clearInterval(tp.timer);
+  var s=tpStats();
+  var secs=Math.round((Date.now()-tp.start)/1000);
+  var done=s.typed.length>=tp.text.length;
+  var grade=s.acc>=98?"অসাধারণ! ক্লায়েন্ট-রেডি 🏆":s.acc>=92?"খুব ভালো — আরেকটু যত্ন নিলেই নিখুঁত হবে":s.acc>=80?"ভালো হচ্ছে, ধীরে ধীরে নির্ভুলতায় জোর দাও":"আগে নির্ভুলতা, তারপর স্পিড — ধীরে টাইপ করো";
+  $("tpResult").className="result show";
+  $("tpResult").innerHTML="<h3>"+(done?"🎉 লেখা শেষ!":"রেজাল্ট")+" "+grade+"</h3><div class='scoregrid'><div><b>"+bn(s.wpm)+"</b><span>WPM স্পিড</span></div><div><b>"+bn(s.acc)+"%</b><span>নির্ভুলতা</span></div><div><b>"+fmtTime(secs)+"</b><span>সময় লেগেছে</span></div></div>";
+  record("⌨️ টাইপিং",s.wpm,s.acc,s.typed.length,grade.split("—")[0].trim());
+}
+$("tpFinish").addEventListener("click",tpFinish);
+$("tpReset").addEventListener("click",tpPick);
+$("tpNew").addEventListener("click",tpPick);
+$("tpLang").addEventListener("change",tpPick);
+$("tpLevel").addEventListener("change",tpPick);
+tpPick();
+
+/* ================= FORM ================= */
+var FIRST=["মোঃ রফিকুল","মোঃ করিম","আব্দুল্লাহ আল","ফাতেমা","আয়েশা","মোঃ সাকিব","নুসরাত","মোঃ তানভীর","শারমিন","মোঃ ইমরান","রুমানা","মোঃ হাসান"];
+var LAST=["ইসলাম","রহমান","হোসেন","খাতুন","আক্তার","উদ্দিন","আহমেদ","সুলতানা","চৌধুরী","সাহা","মিয়া","বেগম"];
+var CITIES=[["সিরাজগঞ্জ","6700"],["ঢাকা","1212"],["চট্টগ্রাম","4000"],["রাজশাহী","6000"],["খুলনা","9000"],["বরিশাল","8200"],["সিলেট","3100"],["কুমিল্লা","3500"],["ময়মনসিংহ","2200"],["রংপুর","5400"]];
+var STREETS=["বাজার রোড, বাসা নং ১২","স্টেশন রোড, হোল্ডিং ৪৫","কলেজ পাড়া, বাসা ৭/বি","নতুন বাজার, দোকান নং ৩","থানা মোড়, বাসা ২১","হাসপাতাল রোড, ব্লক সি","স্কুল রোড, বাসা ৯","মেইন রোড, হোল্ডিং ১০৮"];
+var PRODUCTS=["ওয়্যারলেস মাউস","ব্লুটুথ হেডফোন","ল্যাপটপ স্ট্যান্ড","মেকানিক্যাল কীবোর্ড","পাওয়ার ব্যাংক 20000mAh","USB হাব 4-Port","মনিটর আর্ম","ওয়েবক্যাম HD","মেমোরি কার্ড 64GB","ফোন কভার","চার্জার কেবল Type-C","ডেস্ক ল্যাম্প"];
+var fm={data:null,start:null,timer:null,round:0};
+var FM_FIELDS=[["name","নাম"],["phone","মোবাইল"],["email","ইমেইল"],["city","জেলা / শহর"],["postcode","পোস্ট কোড"],["address","ঠিকানা"],["product","পণ্য"],["qty","পরিমাণ"],["price","মোট দাম (৳)"],["date","তারিখ"]];
+function fmNew(){
+  var fn=rand(FIRST), ln=rand(LAST), city=rand(CITIES);
+  var domains=["gmail.com","yahoo.com","outlook.com"];
+  var dd=String(ri(1,28)).padStart(2,"0"), mo=String(ri(1,12)).padStart(2,"0");
+  var qty=ri(1,12), unit=ri(250,4500), price=qty*unit;
+  fm.data={
+    name:fn+" "+ln,
+    phone:"01"+rand(["3","5","6","7","8","9"])+String(ri(10000000,99999999)),
+    email:"customer"+ri(100,9999)+"@"+rand(domains),
+    city:city[0], postcode:city[1],
+    address:rand(STREETS)+", "+city[0],
+    product:rand(PRODUCTS),
+    qty:String(qty), price:String(price),
+    date:dd+"/"+mo+"/2026"
+  };
+  fm.round++;
+  $("fmRound").textContent=bn(fm.round);
+  $("fmSource").innerHTML=FM_FIELDS.map(function(f){
+    var v=fm.data[f[0]]; if(f[0]==="price")v=v+" টাকা"; if(f[0]==="qty")v=v+" টি";
+    return "<div class='kv'><span>"+f[1]+"</span><b>"+v+"</b></div>";
+  }).join("");
+  FM_FIELDS.forEach(function(f){
+    var inp=$("f-"+f[0]); inp.value="";
+    var wrap=inp.closest("[data-f]"); wrap.className=""; wrap.querySelector(".hint").textContent="";
+  });
+  $("fmResult").className="result";
+  clearInterval(fm.timer); fm.start=null; $("fmTime").textContent="০:০০";
+}
+document.querySelectorAll("#fmForm input").forEach(function(inp){
+  inp.addEventListener("input",function(){
+    if(!fm.start){ fm.start=Date.now(); fm.timer=setInterval(function(){ $("fmTime").textContent=fmtTime((Date.now()-fm.start)/1000); },250); }
+    var wrap=inp.closest("[data-f]"); wrap.classList.remove("field-ok","field-bad");
+  });
+});
+$("fmForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!fm.start){ fm.start=Date.now(); }
+  clearInterval(fm.timer);
+  var secs=Math.round((Date.now()-fm.start)/1000);
+  var ok=0;
+  FM_FIELDS.forEach(function(f){
+    var inp=$("f-"+f[0]), wrap=inp.closest("[data-f]"), hint=wrap.querySelector(".hint");
+    var got=inp.value.trim(), want=fm.data[f[0]];
+    var good=got===want;
+    if(f[0]==="price") good=(got.replace(/[,৳\sটাকা]/g,"")===want);
+    if(f[0]==="qty") good=(got.replace(/[^\d]/g,"")===want);
+    wrap.classList.remove("field-ok","field-bad");
+    wrap.classList.add(good?"field-ok":"field-bad");
+    hint.textContent=good?"✓ সঠিক":"✗ সঠিক উত্তর: "+want;
+    if(good)ok++;
+  });
+  var acc=Math.round(ok/FM_FIELDS.length*100);
+  var grade=acc===100?"একদম নিখুঁত এন্ট্রি! 🏆":acc>=80?"ভালো — লাল ফিল্ডগুলো ঠিক করলেই হবে":"লাল ফিল্ডগুলোতে সঠিক উত্তর দেখানো হয়েছে, আবার চেষ্টা করো";
+  $("fmResult").className="result show";
+  $("fmResult").innerHTML="<h3>"+grade+"</h3><div class='scoregrid'><div><b>"+bn(ok)+"/"+bn(FM_FIELDS.length)+"</b><span>সঠিক ফিল্ড</span></div><div><b>"+bn(acc)+"%</b><span>নির্ভুলতা</span></div><div><b>"+fmtTime(secs)+"</b><span>সময়</span></div></div><p style='margin:12px 0 0'>সবুজ = সঠিক, লাল = ভুল। ভুলগুলো ঠিক করে আবার জমা দিতে পারো, অথবা নতুন কাস্টমার নাও।</p>";
+  if(acc===100) record("📋 ফর্ম এন্ট্রি",0,acc,FM_FIELDS.length,"সময় "+fmtTime(secs));
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+});
+$("fmNew").addEventListener("click",fmNew);
+$("fmClear").addEventListener("click",function(){ FM_FIELDS.forEach(function(f){ $("f-"+f[0]).value=""; }); });
+fmNew();
+
+/* ================= NUMBER ================= */
+var nm={list:[],idx:0,ok:0,start:null,timer:null,active:false,results:[]};
+function nmGen(type){
+  if(type==="phone") return "01"+rand(["3","5","6","7","8","9"])+String(ri(10000000,99999999));
+  if(type==="money") return String(ri(150,98500));
+  if(type==="invoice") return String(ri(100000,999999))+String(ri(1000,9999));
+  var kinds=["phone","money","invoice","code"];
+  var k=rand(kinds);
+  if(k==="phone") return "01"+rand(["3","5","6","7","8","9"])+String(ri(10000000,99999999));
+  if(k==="money") return String(ri(150,98500));
+  if(k==="invoice") return String(ri(10000000,99999999));
+  return String(ri(100000,999999));
+}
+function nmStart(){
+  var type=$("nmType").value;
+  nm.list=[]; for(var i=0;i<20;i++) nm.list.push(nmGen(type));
+  nm.idx=0; nm.ok=0; nm.results=[]; nm.active=true; nm.start=Date.now();
+  clearInterval(nm.timer);
+  nm.timer=setInterval(function(){ $("nmTime").textContent=fmtTime((Date.now()-nm.start)/1000); },250);
+  $("nmResult").className="result";
+  $("nmInput").disabled=false; $("nmInput").value=""; $("nmInput").focus();
+  nmShow();
+}
+function nmShow(){
+  $("nmShow").textContent=nm.list[nm.idx];
+  $("nmOk").textContent=bn(nm.ok);
+  $("nmDots").innerHTML=nm.list.map(function(_,i){
+    var c=i<nm.results.length?(nm.results[i]?"ok":"bad"):(i===nm.idx?"now":"");
+    return "<span class='dot "+c+"'></span>";
+  }).join("");
+  $("nmFeedback").textContent="নম্বর "+bn(nm.idx+1)+" / "+bn(20)+" — টাইপ করে Enter চাপো";
+}
+$("nmInput").addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||!nm.active)return;
+  e.preventDefault();
+  var got=$("nmInput").value.replace(/[\s,]/g,"");
+  var want=nm.list[nm.idx];
+  var good=got===want;
+  nm.results.push(good); if(good)nm.ok++;
+  $("nmFeedback").textContent=good?"✅ সঠিক!":"❌ ভুল — সঠিক ছিল "+want;
+  $("nmFeedback").style.color=good?"var(--green)":"var(--red)";
+  nm.idx++; $("nmInput").value="";
+  if(nm.idx>=20) nmFinish(); else nmShow();
+});
+function nmFinish(){
+  nm.active=false; clearInterval(nm.timer);
+  $("nmInput").disabled=true;
+  var secs=Math.round((Date.now()-nm.start)/1000);
+  var acc=Math.round(nm.ok/20*100);
+  var npm=secs>0?Math.round(20/(secs/60)):0;
+  $("nmShow").textContent="ড্রিল শেষ! 🎉";
+  $("nmFeedback").textContent="নতুন ড্রিল শুরু করতে উপরের বাটনে চাপ দাও।";
+  $("nmFeedback").style.color="var(--muted)";
+  $("nmResult").className="result show";
+  $("nmResult").innerHTML="<h3>"+(acc>=95?"দারুণ স্পিড আর নির্ভুলতা! 🏆":acc>=75?"ভালো — আরেকটু মনোযোগ দিলেই হবে":"ধীরে শুরু করো, নির্ভুলতাই আগে")+"</h3><div class='scoregrid'><div><b>"+bn(nm.ok)+"/২০</b><span>সঠিক নম্বর</span></div><div><b>"+bn(acc)+"%</b><span>নির্ভুলতা</span></div><div><b>"+bn(npm)+"</b><span>নম্বর / মিনিট</span></div></div>";
+  record("🔢 নম্বর এন্ট্রি",0,acc,20,"স্পিড "+bn(npm)+" নম্বর/মিনিট, সময় "+fmtTime(secs));
+}
+$("nmStart").addEventListener("click",nmStart);
+
+/* ================= TABLE ================= */
+var TB_PRODUCTS=[["ওয়্যারলেস মাউস","WM"],["ব্লুটুথ হেডফোন","BH"],["ল্যাপটপ স্ট্যান্ড","LS"],["মেকানিক্যাল কীবোর্ড","KB"],["পাওয়ার ব্যাংক","PB"],["USB হাব","UH"],["মনিটর আর্ম","MA"],["ওয়েবক্যাম","WC"],["মেমোরি কার্ড","MC"],["ডেস্ক ল্যাম্প","DL"],["ফোন স্ট্যান্ড","PS"],["কেবল অর্গানাইজার","CO"]];
+var TB_CATS=["Accessories","Electronics","Computer","Mobile","Office"];
+var tb={data:[],start:null,timer:null};
+function tbNew(){
+  tb.data=shuffle(TB_PRODUCTS).slice(0,5).map(function(p){
+    return {product:p[0],sku:p[1]+"-"+ri(1000,9999),price:String(ri(350,8500)),stock:String(ri(3,240)),cat:rand(TB_CATS)};
+  });
+  $("tbSource").innerHTML=tb.data.map(function(r){
+    return "<tr><td>"+r.product+"</td><td>"+r.sku+"</td><td>"+r.price+"</td><td>"+r.stock+"</td><td>"+r.cat+"</td></tr>";
+  }).join("");
+  var keys=["product","sku","price","stock","cat"];
+  $("tbBody").innerHTML=tb.data.map(function(_,r){
+    return "<tr>"+keys.map(function(k){return "<td data-r='"+r+"' data-k='"+k+"'><input type='text' autocomplete='off'></td>"}).join("")+"</tr>";
+  }).join("");
+  document.querySelectorAll("#tbBody input").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      inp.closest("td").classList.remove("cell-ok","cell-bad");
+      if(!tb.start){ tb.start=Date.now(); tb.timer=setInterval(function(){ $("tbTime").textContent=fmtTime((Date.now()-tb.start)/1000); },250); }
+    });
+  });
+  $("tbResult").className="result";
+  clearInterval(tb.timer); tb.start=null; $("tbTime").textContent="০:০০";
+}
+$("tbCheck").addEventListener("click",function(){
+  if(!tb.start) tb.start=Date.now();
+  clearInterval(tb.timer);
+  var secs=Math.round((Date.now()-tb.start)/1000);
+  var keys=["product","sku","price","stock","cat"];
+  var total=0,ok=0;
+  document.querySelectorAll("#tbBody td[data-r]").forEach(function(td){
+    var r=+td.dataset.r,k=td.dataset.k,inp=td.querySelector("input");
+    var got=inp.value.trim(), want=tb.data[r][k];
+    var good=got===want;
+    if(k==="price"||k==="stock") good=got.replace(/[^\d]/g,"")===want;
+    if(k==="sku") good=got.toUpperCase()===want.toUpperCase();
+    if(k==="cat") good=got.toLowerCase()===want.toLowerCase();
+    td.classList.remove("cell-ok","cell-bad"); td.classList.add(good?"cell-ok":"cell-bad");
+    if(!good) inp.title="সঠিক: "+want;
+    total++; if(good)ok++;
+  });
+  var acc=Math.round(ok/total*100);
+  $("tbResult").className="result show";
+  $("tbResult").innerHTML="<h3>"+(acc===100?"পুরো টেবিল নিখুঁত! 🏆":acc>=80?"ভালো হয়েছে — লাল সেলগুলো দেখে ঠিক করো":"লাল সেলের উপর আঙুল/মাউস রাখলে সঠিক উত্তর দেখা যাবে")+"</h3><div class='scoregrid'><div><b>"+bn(ok)+"/"+bn(total)+"</b><span>সঠিক সেল</span></div><div><b>"+bn(acc)+"%</b><span>নির্ভুলতা</span></div><div><b>"+fmtTime(secs)+"</b><span>সময়</span></div></div>";
+  if(acc===100) record("📊 টেবিল এন্ট্রি",0,acc,total,"সময় "+fmtTime(secs));
+});
+$("tbNew").addEventListener("click",tbNew);
+$("tbClear").addEventListener("click",function(){ document.querySelectorAll("#tbBody input").forEach(function(i){ i.value=""; i.closest("td").classList.remove("cell-ok","cell-bad"); }); });
+tbNew();
+renderStats();
+</script>
+</body>
+</html>
